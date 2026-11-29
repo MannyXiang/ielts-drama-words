@@ -1,0 +1,31 @@
+本项目包含两部分内容，分别使用不同的许可证：
+
+1. 代码（scripts/、template/、.github/ 等）：MIT License
+2. 故事与例句（stories/、words/ielts.csv 中的 example 列）：CC BY-SA 4.0
+   https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans
+   可以自由使用、修改、转载，但需署名并以相同许可证分享。
+3. 词表中的音标、词性、释义来自 ECDICT（MIT License, https://github.com/skywind3000/ECDICT）。
+
+---
+
+MIT License
+
+Copyright (c) 2026 ielts-vocab-novel contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

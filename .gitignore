@@ -1,0 +1,5 @@
+site/
+__pycache__/
+ecdict.csv
+*.zip
+_to_delete/

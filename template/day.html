@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, light, a bit playful — a story you want to keep reading
+   IDEA: a bakery's order notebook; each word is a ticket you fill in
+   PICTURE: the story itself, with fill-in tickets, right under the title
+   COLOUR and TYPE: butter yellow band, crust brown ink, tomato accent; Noto Sans SC + Nunito for English
+   LAYOUT: one reading column, sticky mode bar, word list below */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#18120c);--ink:light-dark(#3a2412,#f3e6d3);--soft:light-dark(#8a6a4c,#bba287);--butter:light-dark(#f6cf4f,#6b5214);--paper:light-dark(#fff,#221a12);--line:light-dark(#eadbc4,#3a2c1e);--accent:light-dark(#d9452b,#ff7a5c);--ok:light-dark(#2f7d4a,#6fcf8f);--hl:light-dark(#fff1bf,#3a2d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:Nunito,system-ui,sans-serif;font-weight:800;letter-spacing:.01em}
+header{background:var(--butter);padding:28px max(5vw,16px) 22px}
+header .in,.wrap{max-width:760px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+header p{margin:0;font-size:15px;line-height:1.6}.nav{display:flex;gap:16px;margin-bottom:10px!important}.nav a{color:var(--ink);font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink);font:500 15px "Noto Sans SC",sans-serif;padding:0 12px;min-height:40px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);font-weight:700;box-shadow:0 1px 3px #0002}
+.score{font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center}
+.score b{color:var(--ink);font-family:Nunito,sans-serif;font-size:17px}
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;font:500 14px "Noto Sans SC",sans-serif;min-height:40px;padding:0 12px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{padding:8px max(5vw,16px) 40px}
+h2{font-size:21px;margin:30px 0 8px;font-weight:900}
+.story p{margin:0 0 14px}
+.w{background:var(--hl);border-radius:6px;padding:1px 4px;white-space:nowrap}
+.w .zh{color:var(--soft);font-size:15px}
+.say{border:0;background:none;color:var(--soft);cursor:pointer;padding:0 3px;font:13px "Noto Sans SC",sans-serif;vertical-align:1px;text-decoration:underline}
+input.t{font:16px "Noto Sans SC",sans-serif;width:6.5em;border:0;border-bottom:2px solid var(--soft);background:transparent;color:var(--ink);padding:0 2px;text-align:center;border-radius:0}
+input.t.enin{font-family:Nunito,sans-serif;font-weight:700;width:8em}
+input.t.ok{border-color:var(--ok);color:var(--ok)}
+input.t.bad{border-color:var(--accent);color:var(--accent)}
+.ans{font-size:13px;color:var(--accent);margin-left:2px}
+.ans button{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:12px;cursor:pointer;padding:0 2px}
+.note{font-size:14px;color:var(--soft);line-height:1.6}
+.wrong{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.wrong span{background:var(--paper);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500}
+td.ex{font-family:Nunito,sans-serif;font-weight:600;color:var(--soft)}
+tr.miss td:first-child{color:var(--accent)}
+.done{margin-top:16px;padding:16px;border-radius:14px;background:var(--hl);display:none}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:4.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:4em;margin-inline-start:-4.5em;color:var(--soft);font-size:12px}.score{width:100%;justify-content:space-between}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header><div class="in"><p class="nav"><a href="index.html">目录</a>__PREV____NEXT__</p><h1>__H1__</h1><p>__INTRO__</p></div></header>
+<div class="bar"><div class="in">
+<div class="seg" role="group" aria-label="模式">
+<button data-m="read" aria-pressed="true">阅读</button><button data-m="cn" aria-pressed="false">默写中文</button><button data-m="en" aria-pressed="false">默写英文</button></div>
+<div class="score"><span>已答 <b id="sDone">0</b>/<span id="sTotal">100</span> · 正确 <b id="sOk">0</b></span><button class="btn" id="reset">清空</button></div>
+</div></div>
+<main class="wrap">
+<p class="note" id="tip">阅读模式：高亮词后面是它在故事里的意思，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。</p>
+<div class="story" id="story"></div>
+<div class="done" id="done"></div>
+<h2>错词本</h2>
+<p class="note" id="wrongNote">默写错的词会出现在这里，在这台设备上保存。</p>
+<div class="wrong" id="wrong"></div>
+<button class="btn" id="clearWrong">清空错词本</button>
+<h2>本集词表</h2>
+<p class="note">释义列出雅思常考的几个意思，例句是雅思常见语境。故事里只用了其中一个意思，另外的意思也要记。</p>
+<table class="stack"><thead><tr><th>单词</th><th>音标</th><th>词性</th><th>释义</th><th>例句</th></tr></thead><tbody id="list"></tbody></table>
+</main>
+<script>
+{
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='read',res={};
+let wrong=new Set();
+try{wrong=new Set(JSON.parse(localStorage.getItem('ielts-day'+D.day+'-wrong')||'[]'))}catch(e){}
+const saveWrong=()=>{try{localStorage.setItem('ielts-day'+D.day+'-wrong',JSON.stringify([...wrong]))}catch(e){}};
+const storyZh={};
+const tips={read:'阅读模式：高亮词后面是它在故事里的意思，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。',cn:'看英文写中文意思，按回车或点别处就会判对错。意思对但写法不同的，可以点"算对"。',en:'看中文写英文单词，拼写要完全正确（不分大小写）。'};
+function render(){
+  $('tip').textContent=tips[mode];
+  $('story').innerHTML=D.story.map(([t,txt])=>'<h2>'+esc(t)+'</h2>'+txt.split('\n').map(p=>'<p>'+esc(p).replace(/\[([A-Za-z][A-Za-z\-' ]*)\|([^\]]+)\]/g,(m,w,z)=>{storyZh[w]=z;
+    if(mode==='read')return '<span class="w"><span class="en">'+w+'</span><span class="zh">（'+z+'）</span><button class="say" type="button" data-say="'+w+'" aria-label="朗读 '+w+'">读</button></span>';
+    if(mode==='cn')return '<span class="w"><span class="en">'+w+'</span>（<input class="t" data-w="'+w+'" aria-label="'+w+' 的中文" autocomplete="off">）</span>';
+    return '<span class="w">'+z+'（<input class="t enin" data-w="'+w+'" aria-label="'+z+' 的英文" autocomplete="off" autocapitalize="off" spellcheck="false">）</span>';
+  })+'</p>').join('')).join('');
+  res={};score();
+}
+const norm=s=>s.replace(/[\s（）()……，,。.、；;：:“”"'·]/g,'');
+function cands(w){const z=storyZh[w]||'',m=D.words[w][2];return [z,...m.split(/[；;、\/]/)].map(x=>norm(x.replace(/（.*?）/g,''))).filter(Boolean)}
+function check(inp){
+  const w=inp.dataset.w,v=inp.value.trim();
+  const old=inp.parentNode.querySelector('.ans');if(old)old.remove();
+  inp.classList.remove('ok','bad');
+  if(!v){delete res[w];score();return}
+  let ok;
+  if(mode==='en')ok=v.toLowerCase()===w;
+  else{const n=norm(v);ok=cands(w).some(c=>c===n||(n.length>=2&&(c.includes(n)||n.includes(c))))}
+  mark(inp,w,ok);
+}
+function mark(inp,w,ok){
+  res[w]=ok;inp.classList.add(ok?'ok':'bad');
+  if(ok){wrong.delete(w)}else{wrong.add(w);
+    const a=document.createElement('span');a.className='ans';
+    a.innerHTML=(mode==='en'?esc(w):esc(storyZh[w]))+(mode==='cn'?'<button type="button">算对</button>':'');
+    inp.after(a);
+    const b=a.querySelector('button');if(b)b.onclick=()=>{a.remove();inp.classList.remove('bad');mark(inp,w,true)};
+  }
+  saveWrong();score();
+}
+function score(){
+  const k=Object.keys(res),ok=k.filter(w=>res[w]).length;
+  $('sDone').textContent=k.length;$('sOk').textContent=ok;try{localStorage.setItem('ielts-day'+D.day+'-score',JSON.stringify([k.length,ok,total]))}catch(e){}
+  const d=$('done');
+  if(k.length===total){d.style.display='block';d.textContent='全部答完：正确 '+ok+' / '+total+'。'+(ok===total?'满分！':'错的 '+(total-ok)+' 个已放进错词本，明天开始前再默写一遍。')}else d.style.display='none';
+  const ws=[...wrong];
+  $('wrong').innerHTML=ws.map(w=>'<span class="en">'+esc(w)+' <small>'+esc(D.words[w]?D.words[w][2]:'')+'</small></span>').join('');
+  $('wrongNote').style.display=ws.length?'none':'block';
+  document.querySelectorAll('#list tr').forEach(r=>r.classList.toggle('miss',wrong.has(r.dataset.w)));
+}
+const total=Object.keys(D.words).length;$('sTotal').textContent=total;
+$('list').innerHTML=Object.entries(D.words).map(([w,[ph,p,m,e]])=>'<tr data-w="'+w+'"><td class="en">'+w+' <button class="say" type="button" data-say="'+w+'" aria-label="朗读 '+w+'">读</button><a class="say" href="https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+w+'" target="_blank" rel="noopener">词典</a></td><td>'+esc(ph)+'</td><td>'+esc(p)+'</td><td>'+esc(m)+'</td><td class="ex">'+esc(e)+'</td></tr>').join('');
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('story').addEventListener('change',e=>{if(e.target.matches('input.t'))check(e.target)});
+$('story').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.t')){e.preventDefault();check(e.target);const all=[...document.querySelectorAll('input.t')];const n=all[all.indexOf(e.target)+1];if(n)n.focus()}});
+let voice=null;const pick=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}});
+$('reset').onclick=()=>render();
+$('clearWrong').onclick=()=>{wrong.clear();saveWrong();score()};
+render();
+}
+</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雅思单词小说</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#18120c);--ink:light-dark(#3a2412,#f3e6d3);--soft:light-dark(#8a6a4c,#bba287);--butter:light-dark(#f6cf4f,#6b5214);--paper:light-dark(#fff,#221a12);--line:light-dark(#eadbc4,#3a2c1e);--ok:light-dark(#2f7d4a,#6fcf8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans SC",system-ui,sans-serif}
+header{background:var(--butter);padding:32px max(5vw,16px) 26px}
+.in{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 8px;font-weight:900}
+header p{margin:0;font-size:15px}
+main{padding:20px max(5vw,16px) 48px}
+.stat{font-size:14px;color:var(--soft);margin:0 0 14px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li a{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+li a:focus-visible{outline:3px solid var(--soft)}
+.d{font-family:Nunito,sans-serif;font-weight:800;color:var(--soft);font-size:14px}
+.t{font-weight:700;line-height:1.4}.r{font-size:12px;color:var(--soft);display:block;font-weight:400}
+.p{font-size:13px;color:var(--soft);white-space:nowrap}.p.done{color:var(--ok);font-weight:700}
+li.soon a{opacity:.55;pointer-events:none}
+footer{font-size:13px;color:var(--soft);padding:0 max(5vw,16px) 40px}
+</style></head><body>
+<header><div class="in"><h1>雅思单词小说</h1><p>每天一集知乎风连载，100 个雅思词藏在剧情里。读完马上默写，错词自动进错词本。</p></div></header>
+<main><div class="in"><p class="stat">__STAT__</p><ol id="days">__LIST__</ol></div></main>
+<footer><div class="in">开源项目 · 代码 MIT · 故事内容 CC BY-SA 4.0 · 词表释义来自 ECDICT</div></footer>
+<script>
+{
+document.querySelectorAll('[data-day]').forEach(el=>{try{const s=JSON.parse(localStorage.getItem('ielts-day'+el.dataset.day+'-score')||'null');if(s&&s[0]){el.textContent=s[0]===s[2]?'已完成 '+s[1]+'/'+s[2]:'已答 '+s[0]+'/'+s[2];if(s[0]===s[2])el.classList.add('done')}}catch(e){}});
+}
+</script></body></html>
