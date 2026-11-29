@@ -32,6 +32,7 @@ h2{font-size:21px;margin:30px 0 8px;font-weight:900}
 .story p{margin:0 0 14px}
 .w{background:var(--hl);border-radius:6px;padding:1px 4px;white-space:nowrap}
 .w .zh{color:var(--soft);font-size:15px}
+.w,td{position:relative}.tip{position:absolute;left:0;top:calc(100% + 4px);z-index:6;width:max-content;max-width:min(280px,80vw);white-space:normal;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font:14px/1.5 "Noto Sans SC",sans-serif;box-shadow:0 6px 20px #0003}.tip .en{font-size:17px}.tip .ph{font-family:"Lucida Sans Unicode","Arial Unicode MS",sans-serif;opacity:.85;margin-left:4px}
 .say{border:0;background:none;color:var(--soft);cursor:pointer;padding:0 3px;font:13px "Noto Sans SC",sans-serif;vertical-align:1px;text-decoration:underline}
 input.t{font:16px "Noto Sans SC",sans-serif;width:6.5em;border:0;border-bottom:2px solid var(--soft);background:transparent;color:var(--ink);padding:0 2px;text-align:center;border-radius:0}
 input.t.enin{font-family:Nunito,sans-serif;font-weight:700;width:8em}
@@ -39,6 +40,8 @@ input.t.ok{border-color:var(--ok);color:var(--ok)}
 input.t.bad{border-color:var(--accent);color:var(--accent)}
 .ans{font-size:13px;color:var(--accent);margin-left:2px}
 .ans button{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:12px;cursor:pointer;padding:0 2px}
+.en[data-ph]{position:relative;cursor:help;border-bottom:1px dotted var(--soft)}
+.en[data-ph]:hover::after,.en[data-ph]:focus::after{content:attr(data-ph);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 14px/1.3 "Lucida Sans Unicode","Arial Unicode MS","Noto Sans",sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;z-index:9;pointer-events:none;box-shadow:0 2px 8px #0003}
 .note{font-size:14px;color:var(--soft);line-height:1.6}
 .wrong{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .wrong span{background:var(--paper);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:14px}
@@ -57,7 +60,7 @@ tr.miss td:first-child{color:var(--accent)}
 <div class="score"><span>已答 <b id="sDone">0</b>/<span id="sTotal">100</span> · 正确 <b id="sOk">0</b></span><button class="btn" id="reset">清空</button></div>
 </div></div>
 <main class="wrap">
-<p class="note" id="tip">阅读模式：高亮词后面是它在故事里的意思，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。</p>
+<p class="note" id="tip">阅读模式：高亮词后面是它在故事里的意思，鼠标放在英文单词上会显示音标，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。</p>
 <div class="story" id="story"></div>
 <div class="done" id="done"></div>
 <h2>错词本</h2>
@@ -78,12 +81,13 @@ let wrong=new Set();
 try{wrong=new Set(JSON.parse(localStorage.getItem('ielts-day'+D.day+'-wrong')||'[]'))}catch(e){}
 const saveWrong=()=>{try{localStorage.setItem('ielts-day'+D.day+'-wrong',JSON.stringify([...wrong]))}catch(e){}};
 const storyZh={};
-const tips={read:'阅读模式：高亮词后面是它在故事里的意思，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。',cn:'看英文写中文意思，按回车或点别处就会判对错。意思对但写法不同的，可以点"算对"。',en:'看中文写英文单词，拼写要完全正确（不分大小写）。'};
+const ph=w=>{const x=D.words[w]&&D.words[w][0];return x?' data-ph="/'+esc(x)+'/" tabindex="0"':''};
+const tips={read:'阅读模式：高亮词后面是它在故事里的意思，鼠标放在英文单词上会显示音标，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。',cn:'看英文写中文意思，按回车或点别处就会判对错。意思对但写法不同的，可以点"算对"。',en:'看中文写英文单词，拼写要完全正确（不分大小写）。'};
 function render(){
   $('tip').textContent=tips[mode];
   $('story').innerHTML=D.story.map(([t,txt])=>'<h2>'+esc(t)+'</h2>'+txt.split('\n').map(p=>'<p>'+esc(p).replace(/\[([A-Za-z][A-Za-z\-' ]*)\|([^\]]+)\]/g,(m,w,z)=>{storyZh[w]=z;
-    if(mode==='read')return '<span class="w"><span class="en">'+w+'</span><span class="zh">（'+z+'）</span><button class="say" type="button" data-say="'+w+'" aria-label="朗读 '+w+'">读</button></span>';
-    if(mode==='cn')return '<span class="w"><span class="en">'+w+'</span>（<input class="t" data-w="'+w+'" aria-label="'+w+' 的中文" autocomplete="off">）</span>';
+    if(mode==='read')return '<span class="w"><span class="en"'+ph(w)+'>'+w+'</span><span class="zh">（'+z+'）</span><button class="say" type="button" data-say="'+w+'" aria-label="朗读 '+w+'">读</button></span>';
+    if(mode==='cn')return '<span class="w"><span class="en"'+ph(w)+'>'+w+'</span>（<input class="t" data-w="'+w+'" aria-label="'+w+' 的中文" autocomplete="off">）</span>';
     return '<span class="w">'+z+'（<input class="t enin" data-w="'+w+'" aria-label="'+z+' 的英文" autocomplete="off" autocapitalize="off" spellcheck="false">）</span>';
   })+'</p>').join('')).join('');
   res={};score();
@@ -127,7 +131,9 @@ $('story').addEventListener('change',e=>{if(e.target.matches('input.t'))check(e.
 $('story').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.t')){e.preventDefault();check(e.target);const all=[...document.querySelectorAll('input.t')];const n=all[all.indexOf(e.target)+1];if(n)n.focus()}});
 let voice=null;const pick=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}});
+let tipEl=null,tipT=0;
+function showTip(b,w){if(tipEl)tipEl.remove();const d=D.words[w];if(!d)return;tipEl=document.createElement('span');tipEl.className='tip';tipEl.setAttribute('role','status');tipEl.innerHTML='<b class="en">'+esc(w)+'</b>'+(d[0]?' <span class="ph">/'+esc(d[0])+'/</span>':'')+'<br><span>'+esc((d[1]?d[1]+' ':'')+d[2])+'</span>';b.after(tipEl);clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl){tipEl.remove();tipEl=null}},5000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b){if(tipEl&&!e.target.closest('.tip')){tipEl.remove();tipEl=null}return}showTip(b,b.dataset.say);try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}});
 $('reset').onclick=()=>render();
 $('clearWrong').onclick=()=>{wrong.clear();saveWrong();score()};
 render();
