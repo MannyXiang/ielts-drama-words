@@ -50,19 +50,53 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 th{font-size:13px;color:var(--soft);font-weight:500}
 td.ex{font-family:Nunito,sans-serif;font-weight:600;color:var(--soft)}
 tr.miss td:first-child{color:var(--accent)}
+.spell{margin:18px 0 8px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.sp-opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:15px}
+.sp-opts select{font:16px "Noto Sans SC",sans-serif;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.sp-card{margin-top:18px;text-align:center}
+.sp-prog{font-size:14px;color:var(--soft);margin:0 0 10px}
+.sp-play{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.sp-big{border:0;border-radius:999px;background:var(--butter);color:var(--ink);font:700 18px "Noto Sans SC",sans-serif;min-height:56px;padding:0 28px;cursor:pointer}
+.sp-hint{font-family:Nunito,monospace;font-size:28px;letter-spacing:.35em;margin:18px 0 6px;font-weight:800;word-break:break-all}
+.sp-hint small{display:block;font:14px "Noto Sans SC",sans-serif;letter-spacing:0;color:var(--soft);margin-top:4px}
+.sp-in{font:700 22px Nunito,sans-serif;width:min(100%,360px);text-align:center;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.sp-in:focus{border-color:var(--soft);outline:none}
+.sp-acts{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.sp-go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp-fb{margin-top:16px;min-height:2em}
+.sp-word{font:800 26px Nunito,sans-serif;letter-spacing:.06em}
+.sp-word .g{color:var(--ok)}.sp-word .r{color:var(--accent);text-decoration:underline}
+.sp-mine{font:600 16px Nunito,sans-serif;color:var(--soft);margin-top:4px}
+.sp-mine .r{color:var(--accent);text-decoration:line-through}
+.sp-info{font-size:15px;margin-top:8px}
+.sp-end{margin-top:16px;line-height:1.8}
 .done{margin-top:16px;padding:16px;border-radius:14px;background:var(--hl);display:none}
 @media(max-width:600px){body{font-size:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:4.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:4em;margin-inline-start:-4.5em;color:var(--soft);font-size:12px}.score{width:100%;justify-content:space-between}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="in"><p class="nav"><a href="index.html">目录</a>__PREV____NEXT__</p><h1>__H1__</h1><p>__INTRO__</p></div></header>
 <div class="bar"><div class="in">
 <div class="seg" role="group" aria-label="模式">
-<button data-m="read" aria-pressed="true">阅读</button><button data-m="cn" aria-pressed="false">默写中文</button><button data-m="en" aria-pressed="false">默写英文</button></div>
+<button data-m="read" aria-pressed="true">阅读</button><button data-m="cn" aria-pressed="false">默写中文</button><button data-m="en" aria-pressed="false">默写英文</button><button data-m="spell" aria-pressed="false">拼写练习</button></div>
 <div class="score"><span>已答 <b id="sDone">0</b>/<span id="sTotal">100</span> · 正确 <b id="sOk">0</b></span><button class="btn" id="reset">清空</button></div>
 </div></div>
 <main class="wrap">
 <p class="note" id="tip">阅读模式：高亮词后面是它在故事里的意思，鼠标放在英文单词上会显示音标，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。</p>
 <div class="story" id="story"></div>
 <div class="done" id="done"></div>
+<section class="spell" id="spell" hidden aria-label="拼写练习">
+<div class="sp-opts"><label>练习范围 <select id="spRange"><option value="all">本集全部单词</option><option value="wrong">只练错词本</option></select></label>
+<label>每组 <select id="spSize"><option>10</option><option selected>20</option><option value="999">全部</option></select> 个</label>
+<button class="btn" id="spStart" type="button">开始练习</button></div>
+<div class="sp-card" id="spCard" hidden>
+<p class="sp-prog" id="spProg"></p>
+<div class="sp-play"><button class="sp-big" id="spPlay" type="button">▶ 听发音</button><button class="btn" id="spSlow" type="button">慢速再听</button></div>
+<p class="sp-hint" id="spHint" aria-live="polite"></p>
+<input class="sp-in" id="spIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="latin" aria-label="输入听到的单词" placeholder="听到什么，就拼什么">
+<div class="sp-acts"><button class="btn sp-go" id="spGo" type="button">提交</button><button class="btn" id="spGive" type="button">不会，看答案</button></div>
+<div class="sp-fb" id="spFb" aria-live="polite"></div>
+</div>
+<div class="sp-end" id="spEnd" hidden></div>
+</section>
 <h2>错词本</h2>
 <p class="note" id="wrongNote">默写错的词会出现在这里，在这台设备上保存。</p>
 <div class="wrong" id="wrong"></div>
@@ -82,7 +116,7 @@ try{wrong=new Set(JSON.parse(localStorage.getItem('ielts-day'+D.day+'-wrong')||'
 const saveWrong=()=>{try{localStorage.setItem('ielts-day'+D.day+'-wrong',JSON.stringify([...wrong]))}catch(e){}};
 const storyZh={};
 const ph=w=>{const x=D.words[w]&&D.words[w][0];return x?' data-ph="/'+esc(x)+'/" tabindex="0"':''};
-const tips={read:'阅读模式：高亮词后面是它在故事里的意思，鼠标放在英文单词上会显示音标，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。',cn:'看英文写中文意思，按回车或点别处就会判对错。意思对但写法不同的，可以点"算对"。',en:'看中文写英文单词，拼写要完全正确（不分大小写）。'};
+const tips={read:'阅读模式：高亮词后面是它在故事里的意思，鼠标放在英文单词上会显示音标，点"读"用浏览器朗读发音（手机 App 里可能没声音，用电脑浏览器更稳）。',cn:'看英文写中文意思，按回车或点别处就会判对错。意思对但写法不同的，可以点"算对"。',en:'看中文写英文单词，拼写要完全正确（不分大小写）。',spell:'拼写练习：听发音，按提示的字母个数拼出单词。答错的词会在这一组里再出现，直到拼对为止，并自动进错词本。发音用浏览器朗读，手机 App 里可能没声音，建议用浏览器打开。'};
 function render(){
   $('tip').textContent=tips[mode];
   $('story').innerHTML=D.story.map(([t,txt])=>'<h2>'+esc(t)+'</h2>'+txt.split('\n').map(p=>'<p>'+esc(p).replace(/\[([A-Za-z][A-Za-z\-' ]*)\|([^\]]+)\]/g,(m,w,z)=>{storyZh[w]=z;
@@ -126,7 +160,7 @@ function score(){
 }
 const total=Object.keys(D.words).length;$('sTotal').textContent=total;
 $('list').innerHTML=Object.entries(D.words).map(([w,[ph,p,m,e]])=>'<tr data-w="'+w+'"><td class="en">'+w+' <button class="say" type="button" data-say="'+w+'" aria-label="朗读 '+w+'">读</button><a class="say" href="https://dictionary.cambridge.org/dictionary/english-chinese-simplified/'+w+'" target="_blank" rel="noopener">词典</a></td><td>'+esc(ph)+'</td><td>'+esc(p)+'</td><td>'+esc(m)+'</td><td class="ex">'+esc(e)+'</td></tr>').join('');
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));const sp=mode==='spell';$('spell').hidden=!sp;$('story').hidden=sp;document.querySelector('.score').style.visibility=sp?'hidden':'visible';if(sp){$('tip').textContent=tips.spell;$('done').style.display='none'}else render()});
 $('story').addEventListener('change',e=>{if(e.target.matches('input.t'))check(e.target)});
 $('story').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.t')){e.preventDefault();check(e.target);const all=[...document.querySelectorAll('input.t')];const n=all[all.indexOf(e.target)+1];if(n)n.focus()}});
 let voice=null;const pick=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
@@ -134,6 +168,63 @@ try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 let tipEl=null,tipT=0;
 function showTip(b,w){if(tipEl)tipEl.remove();const d=D.words[w];if(!d)return;tipEl=document.createElement('span');tipEl.className='tip';tipEl.setAttribute('role','status');tipEl.innerHTML='<b class="en">'+esc(w)+'</b>'+(d[0]?' <span class="ph">/'+esc(d[0])+'/</span>':'')+'<br><span>'+esc((d[1]?d[1]+' ':'')+d[2])+'</span>';b.after(tipEl);clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl){tipEl.remove();tipEl=null}},5000)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b){if(tipEl&&!e.target.closest('.tip')){tipEl.remove();tipEl=null}return}showTip(b,b.dataset.say);try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}});
+
+function speak(w,rate){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const hasTTS=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
+let sq=[],sCur=null,sAnswered=false,sFirst={},sTotalQ=0,sMiss=new Set(),sTries=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function hintOf(w){return [...w].map(c=>/[a-z]/i.test(c)?'_':(c===' '?' ':c)).join('')}
+function letters(w){return [...w].filter(c=>/[a-z]/i.test(c)).length}
+function startSpell(){
+  const pool=$('spRange').value==='wrong'?[...wrong].filter(w=>D.words[w]):Object.keys(D.words);
+  if(!pool.length){$('spEnd').hidden=false;$('spCard').hidden=true;$('spEnd').textContent='错词本是空的。先做一次默写或拼写，答错的词会自动收进来。';return}
+  const n=+$('spSize').value;sq=shuffle(pool.slice()).slice(0,n);sTotalQ=sq.length;sFirst={};sMiss=new Set();
+  $('spEnd').hidden=true;$('spCard').hidden=false;nextQ();
+}
+function nextQ(){
+  if(!sq.length){endSpell();return}
+  sCur=sq.shift();sAnswered=false;sTries=0;
+  const done=Object.keys(sFirst).length;
+  $('spProg').textContent='第 '+Math.min(done+1,sTotalQ)+' / '+sTotalQ+' 题'+(sq.length+1>sTotalQ-done?' · 还有 '+(sq.length+1-(sTotalQ-done))+' 个错词要重拼':'');
+  $('spHint').innerHTML=esc(hintOf(sCur))+'<small>'+letters(sCur)+' 个字母'+(hasTTS?'':' · 你的浏览器不支持朗读，下面会显示中文提示')+'</small>';
+  if(!hasTTS){const d=D.words[sCur];$('spHint').innerHTML+='<small>'+esc(d[2])+'</small>'}
+  $('spFb').innerHTML='';$('spIn').value='';$('spIn').disabled=false;$('spGo').textContent='提交';$('spGive').hidden=false;
+  $('spIn').focus();speak(sCur);
+}
+function judge(giveUp){
+  if(sAnswered){nextQ();return}
+  const v=$('spIn').value.trim().toLowerCase(),w=sCur.toLowerCase();
+  if(!v&&!giveUp){$('spIn').focus();return}
+  const ok=!giveUp&&v===w;
+  sAnswered=true;$('spIn').disabled=true;$('spGive').hidden=true;$('spGo').textContent='下一题 →';
+  if(!(sCur in sFirst))sFirst[sCur]=ok;
+  const d=D.words[sCur];
+  let word='',mine='';
+  for(let i=0;i<w.length;i++){const c=sCur[i];word+='<span class="'+(v[i]===w[i]?'g':'r')+'">'+esc(c)+'</span>'}
+  for(let i=0;i<v.length;i++){mine+='<span class="'+(v[i]===w[i]?'':'r')+'">'+esc(v[i])+'</span>'}
+  if(ok){
+    $('spFb').innerHTML='<div class="sp-word"><span class="g">'+esc(sCur)+'</span></div><div class="sp-info">拼对了！'+(d[0]?' /'+esc(d[0])+'/':'')+' '+esc(d[1])+' '+esc(d[2])+'</div>';
+    if(!sMiss.has(sCur)&&$('spRange').value==='wrong'){wrong.delete(sCur);saveWrong();score()}
+  }else{
+    $('spFb').innerHTML='<div class="sp-word">'+word+'</div>'+(v?'<div class="sp-mine">你写的：'+mine+'</div>':'')+'<div class="sp-info">'+(d[0]?'/'+esc(d[0])+'/ ':'')+esc(d[1])+' '+esc(d[2])+'</div><div class="sp-info" style="color:var(--soft)">这个词等一下还会再考一次。</div>';
+    sMiss.add(sCur);wrong.add(sCur);saveWrong();score();
+    sq.splice(Math.min(sq.length,3),0,sCur);
+    speak(sCur,.75);
+  }
+  $('spGo').focus();
+}
+function endSpell(){
+  $('spCard').hidden=true;$('spEnd').hidden=false;
+  const ks=Object.keys(sFirst),ok=ks.filter(w=>sFirst[w]).length,miss=[...sMiss];
+  $('spEnd').innerHTML='<b>这一组练完了！</b>一次拼对 '+ok+' / '+ks.length+' 个。'+(miss.length?'<br>拼错过的词（已进错词本）：'+miss.map(w=>'<span class="en">'+esc(w)+'</span>').join('、'):'<br>全部一次拼对，太厉害了！')+'<br><button class="btn" type="button" id="spAgain">再练一组</button> <button class="btn" type="button" id="spWrong">练错词本</button>';
+  $('spAgain').onclick=startSpell;$('spWrong').onclick=()=>{$('spRange').value='wrong';startSpell()};
+}
+$('spStart').onclick=startSpell;
+$('spPlay').onclick=()=>{if(sCur)speak(sCur)};
+$('spSlow').onclick=()=>{if(sCur)speak(sCur,.55)};
+$('spGo').onclick=()=>judge(false);
+$('spGive').onclick=()=>judge(true);
+$('spIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();judge(false)}});
 $('reset').onclick=()=>render();
 $('clearWrong').onclick=()=>{wrong.clear();saveWrong();score()};
 render();
