@@ -72,6 +72,7 @@ tr.miss td:first-child{color:var(--accent)}
 .sp-end{margin-top:16px;line-height:1.8}
 .done{margin-top:16px;padding:16px;border-radius:14px;background:var(--hl);display:none}
 @media(max-width:600px){body{font-size:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:4.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:4em;margin-inline-start:-4.5em;color:var(--soft);font-size:12px}.score{width:100%;justify-content:space-between}}
+.say-note{margin:10px auto 0;max-width:30em;font-size:14px;line-height:1.5;text-align:center;opacity:.85}.say-note a{color:inherit;text-decoration:underline;word-break:break-all}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="in"><p class="nav"><a href="index.html">目录</a>__PREV____NEXT__</p><h1>__H1__</h1><p>__INTRO__</p></div></header>
 <div class="bar"><div class="in">
@@ -89,7 +90,7 @@ tr.miss td:first-child{color:var(--accent)}
 <button class="btn" id="spStart" type="button">开始练习</button></div>
 <div class="sp-card" id="spCard" hidden>
 <p class="sp-prog" id="spProg"></p>
-<div class="sp-play"><button class="sp-big" id="spPlay" type="button">▶ 听发音</button><button class="btn" id="spSlow" type="button">慢速再听</button></div>
+<div class="sp-play"><button class="sp-big" id="spPlay" type="button">▶ 听发音</button><button class="btn" id="spSlow" type="button">慢速再听</button></div><p class="say-note" id="sayNote" hidden>没有声音？① 关掉手机侧边的静音键、调大音量；② Claude App、微信里可能无法发音，请复制链接用 Safari 或 Chrome 打开：<a href="https://mannyxiang.github.io/ielts-drama-words/" target="_blank" rel="noopener">mannyxiang.github.io/ielts-drama-words</a></p>
 <p class="sp-hint" id="spHint" aria-live="polite"></p>
 <input class="sp-in" id="spIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="latin" aria-label="输入听到的单词" placeholder="听到什么，就拼什么">
 <div class="sp-acts"><button class="btn sp-go" id="spGo" type="button">提交</button><button class="btn" id="spGive" type="button">不会，看答案</button></div>
@@ -169,13 +170,17 @@ let tipEl=null,tipT=0;
 function showTip(b,w){if(tipEl)tipEl.remove();const d=D.words[w];if(!d)return;tipEl=document.createElement('span');tipEl.className='tip';tipEl.setAttribute('role','status');tipEl.innerHTML='<b class="en">'+esc(w)+'</b>'+(d[0]?' <span class="ph">/'+esc(d[0])+'/</span>':'')+'<br><span>'+esc((d[1]?d[1]+' ':'')+d[2])+'</span>';b.after(tipEl);clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl){tipEl.remove();tipEl=null}},5000)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b){if(tipEl&&!e.target.closest('.tip')){tipEl.remove();tipEl=null}return}showTip(b,b.dataset.say);speak(b.dataset.say,.9)});
 
-function tts(w,rate){try{const s=speechSynthesis;if(s.speaking||s.pending)s.cancel();s.resume();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';if(voice)u.voice=voice;u.rate=rate||.85;s.speak(u)}catch(e){}}
-let au=null,audioOK=true;
+
+const remoteOK=(()=>{try{const h=location.hostname;return location.protocol==='file:'||h.endsWith('github.io')||h==='localhost'}catch(e){return false}})();
+let audioOK=remoteOK,au=null,sayT=0;
+function noSound(){const n=$('sayNote');if(!n)return;n.hidden=false}
+function soundOK(){clearTimeout(sayT);const n=$('sayNote');if(n)n.hidden=true}
+function tts(w,rate){try{const s=speechSynthesis;if(s.speaking||s.pending)s.cancel();s.resume();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';if(voice)u.voice=voice;u.rate=rate||.85;u.onstart=soundOK;s.speak(u);clearTimeout(sayT);sayT=setTimeout(noSound,1800)}catch(e){noSound()}}
 function speak(w,rate){rate=rate||.85;
   if(!audioOK){tts(w,rate);return}
-  try{if(au){au.pause()}au=new Audio('https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(w));
+  try{if(au)au.pause();au=new Audio('https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(w));
     au.playbackRate=rate<.7?.7:1;let done=false;const fb=()=>{if(done)return;done=true;audioOK=false;try{au.pause()}catch(e){}tts(w,rate)};
-    au.onerror=fb;au.onplaying=()=>{done=true};
+    au.onerror=fb;au.onplaying=()=>{done=true;soundOK()};
     const pr=au.play();if(pr&&pr.catch)pr.catch(fb);setTimeout(()=>{if(!done)fb()},2500);
   }catch(e){audioOK=false;tts(w,rate)}}
 const hasTTS=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
