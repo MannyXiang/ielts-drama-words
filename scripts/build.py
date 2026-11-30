@@ -33,7 +33,7 @@ def main():
         i = ready.index(d)
         prev = f'<a href="{page_name(ready[i-1])}">上一集</a>' if i > 0 else ""
         nxt = f'<a href="{page_name(ready[i+1])}">下一集</a>' if i + 1 < len(ready) else ""
-        out = (TPL.replace("__TITLE__", esc(f"第{d}天 · {s['title']}"))
+        out = (TPL.replace("__TITLE__", esc(f"第{d}集 · {s['title']}｜追剧背完雅思词"))
                .replace("__H1__", esc(s["title"]))
                .replace("__INTRO__", esc(f"第 {d} 集 · {len(wmap)} 个雅思词（{rng}）。先读一遍，再默写。"))
                .replace("__PREV__", prev).replace("__NEXT__", nxt)

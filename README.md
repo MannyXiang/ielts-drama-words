@@ -1,8 +1,8 @@
-# 雅思单词小说
+# 追剧背完雅思词
 
 用知乎风连载小说背雅思单词：每天一集，100 个雅思词藏在剧情里，读完马上默写。
 
-**在线阅读：https://mannyxiang.github.io/ielts-vocab-novel/**
+**在线阅读：https://mannyxiang.github.io/ielts-drama-words/**
 
 词表共 3889 个雅思词，分 39 集连载，**已全部完结**。故事：被裁的项目经理林夏开面包店、遭资本围猎、留学伦敦、回国维权的五季连载。
 
