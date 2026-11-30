@@ -167,9 +167,17 @@ let voice=null;const pick=()=>{try{const v=speechSynthesis.getVoices();voice=v.f
 try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 let tipEl=null,tipT=0;
 function showTip(b,w){if(tipEl)tipEl.remove();const d=D.words[w];if(!d)return;tipEl=document.createElement('span');tipEl.className='tip';tipEl.setAttribute('role','status');tipEl.innerHTML='<b class="en">'+esc(w)+'</b>'+(d[0]?' <span class="ph">/'+esc(d[0])+'/</span>':'')+'<br><span>'+esc((d[1]?d[1]+' ':'')+d[2])+'</span>';b.after(tipEl);clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl){tipEl.remove();tipEl=null}},5000)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b){if(tipEl&&!e.target.closest('.tip')){tipEl.remove();tipEl=null}return}showTip(b,b.dataset.say);try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b){if(tipEl&&!e.target.closest('.tip')){tipEl.remove();tipEl=null}return}showTip(b,b.dataset.say);speak(b.dataset.say,.9)});
 
-function speak(w,rate){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function tts(w,rate){try{const s=speechSynthesis;if(s.speaking||s.pending)s.cancel();s.resume();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';if(voice)u.voice=voice;u.rate=rate||.85;s.speak(u)}catch(e){}}
+let au=null,audioOK=true;
+function speak(w,rate){rate=rate||.85;
+  if(!audioOK){tts(w,rate);return}
+  try{if(au){au.pause()}au=new Audio('https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(w));
+    au.playbackRate=rate<.7?.7:1;let done=false;const fb=()=>{if(done)return;done=true;audioOK=false;try{au.pause()}catch(e){}tts(w,rate)};
+    au.onerror=fb;au.onplaying=()=>{done=true};
+    const pr=au.play();if(pr&&pr.catch)pr.catch(fb);setTimeout(()=>{if(!done)fb()},2500);
+  }catch(e){audioOK=false;tts(w,rate)}}
 const hasTTS=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
 let sq=[],sCur=null,sAnswered=false,sFirst={},sTotalQ=0,sMiss=new Set(),sTries=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
